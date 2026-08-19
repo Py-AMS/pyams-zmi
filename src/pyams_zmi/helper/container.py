@@ -20,10 +20,9 @@ from pyramid.httpexceptions import HTTPForbidden, HTTPInternalServerError
 
 from pyams_security.permission import get_edit_permission
 
-
 __docformat__ = 'restructuredtext'
 
-from pyams_skin import _
+from pyams_zmi import _
 
 
 def delete_container_element(request, container_factory=None, ignore_permission=False):
