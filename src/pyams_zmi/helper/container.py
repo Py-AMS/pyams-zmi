@@ -20,6 +20,7 @@ from pyramid.httpexceptions import HTTPForbidden, HTTPInternalServerError
 
 from pyams_layer.skin import apply_skin
 from pyams_security.permission import get_edit_permission
+
 from pyams_utils.traversing import get_parent
 from pyams_zmi.helper.event import get_json_table_row_delete_event, get_json_table_row_refresh_event
 from pyams_zmi.skin import AdminSkin
@@ -166,9 +167,7 @@ def switch_element_attribute(request,
         if not request.has_permission(permission, context=context):
             raise HTTPForbidden()
     # Update element
-    print(f' >>> Switching attribute {attribute} of {context} to {not getattr(context, attribute)}')
     setattr(context, attribute, not getattr(context, attribute))
-    print(f' <<< Attribute {attribute} of {context} is now {getattr(context, attribute)}')
     # Handle result
     result = {
         'status': 'success',

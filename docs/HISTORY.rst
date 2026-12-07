@@ -7,6 +7,10 @@ Changelog
  - migrated to MyAMS.js v3
  - added doctests
 
+2.7.2
+-----
+ - corrected I18n translation domain in container helper module
+
 2.7.1
 -----
  - added base adapters for objects label, icon and hint adapters
