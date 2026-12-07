@@ -565,7 +565,7 @@ msgstr "Revenir à la page précédente"
 
 #: src/pyams_zmi/ui/table.py:468
 msgid "Drag to reorder rows"
-msgstr "Faire un "
+msgstr "Faire un glisser/déposer pour changer l'ordre des lignes"
 
 #: src/pyams_zmi/ui/table.py:515
 msgid "Confirm deletion"
