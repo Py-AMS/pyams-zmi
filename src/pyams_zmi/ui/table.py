@@ -147,13 +147,12 @@ class SortableTableContentUIConfiguration(TableContentUIConfiguration):
         result = super().to_ui_config(**kwargs)
         for column in result.get('props', {}).get('columns', [])[1:]:
             column['orderable'] = False
-        return merge_dict({
+        result = merge_dict({
             'props': {
                 'extensions': [
                     'rowreorder'
                 ],
                 'ordering': True,
-                'order': [[1, 'asc']],
                 'options': {
                     'row_id': 'id',
                     'row_reorder': {
@@ -178,6 +177,8 @@ class SortableTableContentUIConfiguration(TableContentUIConfiguration):
                 }
             }
         }, result)
+        result['props']['order'] = [[1, 'asc'],]
+        return result
 
 
 @adapter_config(required=(ISelectableRowsTable, IAdminLayer),

@@ -65,8 +65,8 @@ class MenuItemUIConfiguration(UIComponentConfigurator):
         return DotDict({
             'component': 'ui.dropdown-option',
             'props': {
-                'label': translate(menu_item.label),
-                'sub_label': translate(menu_item.sub_label),
+                'label': translate(menu_item.label) if menu_item.label else None,
+                'sub_label': translate(menu_item.sub_label) if menu_item.sub_label else None,
                 'icon': get_icon_name(menu_item.icon_class),
                 'action': {
                     'type': 'modal' if menu_item.modal_target else 'redirect',
@@ -87,8 +87,8 @@ class DropdownMenuItemUIConfiguration(UIComponentConfigurator):
         return DotDict({
             'component': 'ui.dropdown-option',
             'props': {
-                'label': translate(menu_item.label),
-                'sub_label': translate(menu_item.sub_label),
+                'label': translate(menu_item.label) if menu_item.label else None,
+                'sub_label': translate(menu_item.sub_label) if menu_item.sub_label else None,
                 'icon': get_icon_name(menu_item.icon_class),
                 'action': {
                     'type': menu_item.action_type,
