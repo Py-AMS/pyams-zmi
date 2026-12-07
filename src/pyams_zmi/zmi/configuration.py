@@ -26,18 +26,19 @@ from pyams_i18n.interfaces import II18n
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_security.interfaces.base import MANAGE_SYSTEM_PERMISSION
 from pyams_site.interfaces import ISiteRoot
-from pyams_skin.interfaces.viewlet import IHelpViewletManager
+from pyams_skin.interfaces.viewlet import IFormHeaderViewletManager
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
+from pyams_utils.url import absolute_url
 from pyams_viewlet.manager import viewletmanager_config
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminEditForm, FormGroupChecker
 from pyams_zmi.interfaces import IAdminLayer, IObjectLabel
 from pyams_zmi.interfaces.configuration import IZMIConfiguration
+from pyams_zmi.ui.action import get_json_navigation_event
 from pyams_zmi.zmi.interfaces import IConfigurationMenu
 from pyams_zmi.interfaces.viewlet import IControlPanelMenu
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
-
 
 __docformat__ = 'restructuredtext'
 
@@ -64,7 +65,7 @@ class ConfigurationMenu(NavigationMenuItem):
     """Configuration menu"""
 
     label = _("Configuration")
-    icon_class = 'fas fa-sliders-h'
+    icon_class = 'fas fa-sliders'
 
 
 @viewletmanager_config(name='zmi-configuration.menu',
@@ -107,10 +108,14 @@ class ZMIConfigurationFormRenderer(ContextRequestViewAdapter):
         if not changes:
             return {
                 'status': 'info',
-                'message': self.request.localizer.translate(self.view.no_changes_message)
+                '@myams.message': self.request.localizer.translate(self.view.no_changes_message)
             }
         return {
-            'status': 'redirect'
+            'status': 'success',
+            '@myams.events': [
+                get_json_navigation_event('redirect',
+                                          target=absolute_url(self.context, self.request, 'admin#zmi-configuration.html'))
+            ]
         }
 
 
@@ -164,9 +169,9 @@ class ZMIConfigurationNavigationGroup(FormGroupChecker):
     weight = 30
 
 
-@viewlet_config(name='zmi-navigation-warning', context=ISiteRoot,
-                layer=IAdminLayer, view=ZMIConfigurationNavigationGroup,
-                manager=IHelpViewletManager)
+@viewlet_config(name='zmi-navigation-warning',
+                context=IZMIConfiguration, layer=IAdminLayer, view=ZMIConfigurationNavigationGroup,
+                manager=IFormHeaderViewletManager)
 class NavigationAlertMessage(AlertMessage):
     """Navigation alert message"""
 

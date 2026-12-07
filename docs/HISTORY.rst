@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.0
+-----
+ - updated Python support for version 3.9 to 3.15
+ - migrated to MyAMS.js v3
 2.7.1
 -----
  - added base adapters for objects label, icon and hint adapters

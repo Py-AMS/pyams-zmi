@@ -20,6 +20,7 @@ from zope.component import queryMultiAdapter
 from zope.interface import implementer
 from zope.schema.fieldproperty import FieldProperty
 
+from myams_js.ui import FieldMapping, get_icon_name, ui_config
 from pyams_template.template import template_config
 from pyams_utils.data import ObjectDataManagerMixin
 from pyams_viewlet.manager import TemplateBasedViewletManager, WeightOrderedViewletManager, \
@@ -29,12 +30,19 @@ from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.viewlet import IContentManagementMenu, IControlPanelMenu, IMenuHeader, \
     INavigationMenu, INavigationMenuItem, INavigationViewletManager, ISiteManagementMenu
 
-
 __docformat__ = 'restructuredtext'
 
 from pyams_zmi import _
 
 
+@ui_config(condition=lambda _, x: x.viewlets,
+           mappings={
+              'request': FieldMapping('id',
+                                      getter=lambda prop, ctx: f'menu_{id(ctx)}'),
+              'header': FieldMapping('label',
+                                     converter=lambda val, ctx, req: req.localizer.translate(val) if val else None),
+              'viewlets': FieldMapping('children')
+           })
 @template_config(template='templates/nav-menu.pt')
 @implementer(INavigationMenu)
 class NavigationMenu(TemplateBasedViewletManager, WeightOrderedViewletManager):
@@ -49,6 +57,26 @@ class NavigationMenu(TemplateBasedViewletManager, WeightOrderedViewletManager):
         return header or self._header
 
 
+@ui_config(mappings={
+               'request': FieldMapping('id',
+                                       getter=lambda prop, ctx: f'item_{id(ctx)}'),
+               'icon_class': FieldMapping('icon',
+                                          converter=get_icon_name),
+               'label': FieldMapping('label',
+                                     converter=lambda val, ctx, req: req.localizer.translate(val) if val else None),
+               'badge': FieldMapping({
+                   'badge.text': lambda val: val,
+                   'badge.variant': lambda val, ctx: ctx.badge_status
+               }),
+               'href': FieldMapping({
+                   'action.type': lambda val, ctx:
+                       'modal' if ctx.modal_target
+                       else 'content' if ctx.href.startswith('#')
+                       else 'redirect',
+                   'action.target': lambda val: val
+               }, condition=lambda val, ctx: ctx.href and ctx.href != '#'),
+               'viewlets': FieldMapping('children')
+           })
 @template_config(template='templates/nav-item.pt')
 @implementer(INavigationMenuItem)
 class NavigationMenuItem(ObjectDataManagerMixin, TemplateBasedViewletManager,
@@ -75,11 +103,13 @@ class NavigationMenuItem(ObjectDataManagerMixin, TemplateBasedViewletManager,
         return self.href
 
 
+@ui_config(condition=lambda _, x: False)
 @template_config(template='templates/nav-header.pt')
 class NavigationMenuHeaderDivider(Viewlet):
     """Navigation menu internal header"""
 
 
+@ui_config(condition=lambda _, x: False)
 @template_config(template='templates/nav-divider.pt')
 class NavigationMenuDivider(Viewlet):
     """Navigation menu divider"""

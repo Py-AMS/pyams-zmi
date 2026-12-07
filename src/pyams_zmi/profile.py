@@ -75,7 +75,7 @@ def principal_user_profile_factory(principal):
             root = request.root
             intids = get_utility(IIntIds)
             locate(profile, root)  # avoid NotYet exception
-            locate(profile, root, '++profile++{0}'.format(intids.register(profile)))
+            locate(profile, root, f'++zmi-profile++{intids.register(profile)}')
 
     return get_annotation_adapter(principal, USER_PROFILE_KEY, IUserProfile,
                                   locate=False, callback=user_profile_callback)
@@ -85,10 +85,10 @@ def principal_user_profile_factory(principal):
                 provides=IUserProfile)
 def user_profile_factory(context):
     request = check_request()
-    return IUserProfile(request.principal)
+    return IUserProfile(request.principal, None)
 
 
-@adapter_config(name='profile',
+@adapter_config(name='zmi-profile',
                 required=(Interface, Interface),
                 provides=ITraversable)
 class UserProfileTraverser(ContextRequestAdapter):
@@ -111,4 +111,4 @@ class UserProfileExtension(ContextRequestAdapter):
     def render(self, request=None):
         if request is None:
             request = self.request
-        return IUserProfile(request)
+        return IUserProfile(request, None)

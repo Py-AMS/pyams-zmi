@@ -17,18 +17,21 @@ This module provides components used for user profile management.
 
 from zope.interface import Interface, implementer
 
+from myams_js.interfaces import IComponentRegistration
 from pyams_form.ajax import AJAXFormRenderer, ajax_form_config
 from pyams_form.field import Fields
 from pyams_form.interfaces.form import IAJAXFormRenderer, IFormContent
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_table.interfaces import ITable
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
+from pyams_utils.dict import camel_dict
 from pyams_zmi.form import AdminModalEditForm
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.configuration import IZMIConfiguration
 from pyams_zmi.interfaces.form import IFormTitle
 from pyams_zmi.interfaces.profile import IUserProfile
 from pyams_zmi.interfaces.table import ITableAttributes
+from pyams_zmi.ui.action import get_json_navigation_event
 from pyams_zmi.zmi.interfaces import IUserProfileEditForm
 
 __docformat__ = 'restructuredtext'
@@ -82,9 +85,27 @@ class UserProfileEditFormRenderer(AJAXFormRenderer):
     def render(self, changes):
         """AJAX form renderer"""
         if changes:
-            return {
-                'status': 'redirect'
-            }
+            request = self.request
+            registry = request.registry
+            profile = IUserProfile(request.principal)
+            bundle_name = profile.zmi_bundle
+            if not bundle_name:
+                configuration = IZMIConfiguration(request.root)
+                bundle_name = configuration.myams_bundle
+            component = registry.getUtility(IComponentRegistration,
+                                            name=bundle_name)
+            return camel_dict({
+                'status': 'success',
+                '@myams.events': [
+                    {
+                        'type': 'theme:change',
+                        'payload': {
+                            'theme_id': component.id
+                        }
+                    },
+                    get_json_navigation_event('redirect')
+                ]
+            })
         return super().render(changes)
 
 

@@ -23,6 +23,8 @@ from zope.interface import Interface
 from zope.schema.fieldproperty import FieldProperty
 from zope.schema.vocabulary import SimpleTerm, SimpleVocabulary
 
+from myams_js.interfaces import IComponentRegistration, IExtensionRegistration, MYAMS_DEFAULT_THEME, \
+    MYAMS_DEFAULT_THEME_SETTING
 from pyams_file.property import FileProperty
 from pyams_security.interfaces import IViewContextPermissionChecker
 from pyams_security.interfaces.base import MANAGE_SYSTEM_PERMISSION
@@ -31,11 +33,11 @@ from pyams_utils.adapter import ContextAdapter, ContextRequestViewAdapter, adapt
     get_annotation_adapter
 from pyams_utils.factory import factory_config
 from pyams_utils.interfaces.tales import ITALESExtension
-from pyams_utils.request import query_request
+from pyams_utils.registry import utility_config
+from pyams_utils.request import check_request, query_request
 from pyams_utils.vocabulary import vocabulary_config
-from pyams_zmi.interfaces.configuration import IZMIConfiguration, MYAMS_BUNDLES, \
+from pyams_zmi.interfaces.configuration import IZMIConfiguration, MYAMS_BUNDLES_VOCABULARY, \
     USER_BUNDLES_VOCABULARY
-
 
 __docformat__ = 'restructuredtext'
 
@@ -57,10 +59,8 @@ class ZMIConfiguration(Persistent, Contained):
         """Get complete version string"""
         result = pkg_resources.get_distribution(self.application_package).version
         if self.inner_package and (self.inner_package != self.application_package):
-            result = '{}<span class="mx-2">&ndash;</span>{} - {}'.format(
-                result,
-                self.inner_package_name,
-                pkg_resources.get_distribution(self.inner_package).version)
+            result = (f'{result} ({self.inner_package_name} '
+                      f'{pkg_resources.get_distribution(self.inner_package).version})')
         return result
 
     myams_bundle = FieldProperty(IZMIConfiguration['myams_bundle'])
@@ -135,6 +135,23 @@ class ZMIConfigurationTalesExtension(ContextRequestViewAdapter):
         return IZMIConfiguration(self.request.root, None)
 
 
+@vocabulary_config(name=MYAMS_BUNDLES_VOCABULARY)
+class MyAMSBundlesVocabulary(SimpleVocabulary):
+    """MyAMS bundles vocabulary"""
+
+    def __init__(self, context=None):
+        terms = []
+        request = check_request()
+        translate = request.localizer.translate
+        registry = request.registry
+        terms = [
+            SimpleTerm(name, title=translate(theme.get('label')))
+            for name, component in registry.getUtilitiesFor(IComponentRegistration)
+            for theme in getattr(component, 'themes', ())
+        ]
+        super().__init__(terms)
+
+
 @vocabulary_config(USER_BUNDLES_VOCABULARY)
 class UserBundlesVocabulary(SimpleVocabulary):
     """User bundles vocabulary"""
@@ -143,9 +160,35 @@ class UserBundlesVocabulary(SimpleVocabulary):
         terms = []
         request = query_request()
         if request is not None:
+            translate = request.localizer.translate
+            registry = request.registry
             configuration = IZMIConfiguration(request.root)
-            terms = [
-                SimpleTerm(v, title=MYAMS_BUNDLES[v][1])
-                for v in configuration.user_bundles or ()
-            ]
+            for theme_id in configuration.user_bundles:
+                theme = registry.queryUtility(IComponentRegistration, name=theme_id)
+                if theme is not None:
+                    terms.append(SimpleTerm(theme_id, title=translate(theme.label)))
         super().__init__(terms)
+
+
+#
+# Default MyAMS theme registration
+#
+
+@utility_config(name='myams.default_theme',
+                provides=IExtensionRegistration)
+class DefaultThemeRegistration:
+    """Default theme registration utility"""
+
+    name = 'MyAMS default theme'
+    key = 'default_theme'
+
+    @property
+    def configuration(self):
+        request = check_request()
+        registry = request.registry
+        configuration = IZMIConfiguration(request.root)
+        if configuration.myams_bundle is not None:
+            bundle = registry.queryUtility(IComponentRegistration, name=configuration.myams_bundle)
+            if bundle is not None:
+                return bundle.id
+        return registry.settings.get(MYAMS_DEFAULT_THEME_SETTING, MYAMS_DEFAULT_THEME)

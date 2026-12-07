@@ -9,7 +9,8 @@ for all REST APIs.
 This module provides a single view which is used to render OpenAPI specification of all REST
 API:
 
-    >>> from pyramid.testing import setUp, tearDown, DummyRequest
+    >>> from pyramid.testing import setUp, tearDown
+    >>> from pyams_utils.testing import DummyRequest
     >>> config = setUp(hook_zca=True)
 
     >>> from cornice import includeme as include_cornice

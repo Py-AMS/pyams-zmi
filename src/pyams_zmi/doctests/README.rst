@@ -6,6 +6,7 @@ Introduction
 ------------
 
 This package is composed of a set of utility functions, usable into any Pyramid application.
+These tests are actually only checking for Python modules syntax.
 
     >>> from pyramid.testing import setUp, tearDown
     >>> config = setUp(hook_zca=True)

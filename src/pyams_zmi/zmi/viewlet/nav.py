@@ -15,6 +15,8 @@
 This module is used to define components which are used to build navigation menu.
 """
 
+from myams_js.ui import FieldMapping, ui_config
+from pyams_security.interfaces.base import VIEW_SYSTEM_PERMISSION
 from pyams_template.template import template_config
 from pyams_viewlet.manager import TemplateBasedViewletManager, WeightOrderedViewletManager, \
     viewletmanager_config
@@ -24,18 +26,27 @@ from pyams_zmi.interfaces.configuration import IZMIConfiguration
 from pyams_zmi.interfaces.viewlet import ILeftAsideViewletManager, INavigationViewletManager, \
     IUserLinksViewletManager
 
-
 __docformat__ = 'restructuredtext'
 
 
+def update_viewlet(viewlet):
+    viewlet.update()
+
+
+@ui_config(mappings={
+               'viewlets': FieldMapping('blocks',
+                                        preprocessor=update_viewlet)
+           })
 @viewletmanager_config(name='pyams.page_nav', layer=IAdminLayer,
                        manager=ILeftAsideViewletManager, weight=50,
-                       provides=INavigationViewletManager)
+                       provides=INavigationViewletManager,
+                       permission=VIEW_SYSTEM_PERMISSION)
 @template_config(template='templates/page-nav.pt')
 class NavigationViewletManager(TemplateBasedViewletManager, WeightOrderedViewletManager):
     """Navigation viewlet manager"""
 
 
+@ui_config(condition=lambda _, x: False)
 @viewlet_config(name='hide-nav', layer=IAdminLayer,
                 manager=IUserLinksViewletManager, weight=999)
 @template_config(template='templates/hide-nav.pt')

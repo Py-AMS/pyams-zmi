@@ -16,7 +16,9 @@ This module provides "pyams.toplinks" viewlet manager and a small set of compone
 used to display tabs and links in PyAMS management interface.
 """
 
+from myams_js.ui import FieldMapping, ui_config
 from pyams_i18n.interfaces import II18n
+from pyams_security.interfaces.base import VIEW_SYSTEM_PERMISSION
 from pyams_skin.viewlet.menu import MenuItem
 from pyams_template.template import template_config
 from pyams_utils.data import ObjectDataManagerMixin
@@ -31,14 +33,27 @@ from pyams_zmi.utils import get_object_label
 __docformat__ = 'restructuredtext'
 
 
+@ui_config(component='header.tabs',
+           mappings={
+               'viewlets': FieldMapping('props.groups')
+           })
 @viewletmanager_config(name='pyams.toplinks', layer=IAdminLayer,
                        manager=IPageHeaderViewletManager, weight=100,
-                       provides=ITopLinksViewletManager)
+                       provides=ITopLinksViewletManager,
+                       permission=VIEW_SYSTEM_PERMISSION)
 @template_config(template='templates/top-links.pt')
 class TopLinksViewletManager(TemplateBasedViewletManager, WeightOrderedViewletManager):
     """Top links viewlet manager"""
 
 
+@ui_config(mappings={
+               'request': FieldMapping('id',
+                                       getter=lambda _, menu: f'top_links_{id(menu)}'),
+               'label': FieldMapping('label',
+                                     getter=lambda _, menu, request:
+                                            request.localizer.translate(menu.label)),
+               'viewlets': FieldMapping('items')
+           })
 @template_config(template='templates/top-menu.pt')
 class TopMenuViewletManager(TemplateBasedViewletManager, WeightOrderedViewletManager):
     """Top menu viewlet manager"""
@@ -67,7 +82,10 @@ class TopMenuViewletManager(TemplateBasedViewletManager, WeightOrderedViewletMan
                      II18n(item).query_attribute('title', request=request) or
                      item.__name__)
         menu = MenuItem(context, request, parent, self)
-        menu.label = label
+        if '/' in label:
+            menu.label, menu.sub_label = label.split('/', 1)
+        else:
+            menu.label = label
         menu.href = absolute_url(item, request, 'admin')
         self.viewlets.append(menu)
 

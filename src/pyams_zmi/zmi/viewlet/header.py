@@ -19,6 +19,7 @@ top panel of PyAMS management interface.
 from zope.component import queryMultiAdapter
 from zope.interface import Interface
 
+from myams_js.ui import FieldMapping, ui_config
 from pyams_skin.interfaces.view import IModalPage
 from pyams_skin.interfaces.viewlet import IHeaderViewletManager
 from pyams_template.template import get_view_template, template_config
@@ -31,12 +32,15 @@ from pyams_zmi.interfaces.configuration import IZMIConfiguration
 from pyams_zmi.interfaces.viewlet import IPageHeaderViewletManager
 from pyams_zmi.utils import get_object_label
 
-
 __docformat__ = 'restructuredtext'
 
 from pyams_zmi import _  # pylint: disable=ungrouped-imports
 
 
+@ui_config(component='ui.header',
+           mappings={
+               'viewlets': FieldMapping('children')
+           })
 @viewletmanager_config(name='pyams.page_header', layer=IAdminLayer,
                        provides=IPageHeaderViewletManager)
 @template_config(template='templates/page-header.pt')
@@ -50,6 +54,13 @@ class PageHeaderViewletManager(TemplateBasedViewletManager, WeightOrderedViewlet
         return WeightOrderedViewletManager.__new__(cls)
 
 
+@ui_config(component='ui.heading',
+           mappings={
+               'title': FieldMapping({
+                   'props.title': lambda _: _,
+                   'props.level': lambda _: 2
+               })
+           })
 @viewlet_config(name='pyams.content_header', layer=IAdminLayer,
                 manager=IHeaderViewletManager, weight=10)
 @template_config(template='templates/header.pt')
@@ -69,10 +80,10 @@ class ContentHeaderViewlet(Viewlet):
             title = IPageTitle(self.context, None)
         return title or self._title
 
-    def render(self):
+    def render(self, template_name=''):
         if IModalPage.providedBy(self.view):
             return self.modal_template()
-        return super().render()
+        return super().render(template_name=template_name)
 
 
 def get_admin_view_title(context, request, view, label=None):

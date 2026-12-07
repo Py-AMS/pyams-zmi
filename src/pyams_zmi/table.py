@@ -44,8 +44,8 @@ from pyams_viewlet.manager import viewletmanager_config
 from pyams_viewlet.viewlet import ViewContentProvider
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.table import IColumnSortData, IInnerTable, IMultipleTableView, IReorderColumn, \
-    ITableActionsColumnMenu, ITableAdminView, ITableAttributes, ITableElementEditor, ITableGroupSwitcher, ITableView, \
-    ITableWithActions
+    ISortableTable, ITableActionsColumnMenu, ITableAdminView, ITableAttributes, ITableElementEditor, \
+    ITableGroupSwitcher, ITableView, ITableWithActions
 from pyams_zmi.utils import get_object_hint, get_object_icon, get_object_label, get_object_name
 from pyams_zmi.view import InnerAdminView
 
@@ -78,7 +78,7 @@ def get_column_priority(column, ignored=None):  # pylint: disable=unused-argumen
 
 def get_row_id(table, element, context=None):
     """Row ID getter"""
-    return f'{table.id}::{ICacheKeyValue(element)}'
+    return f'td::{element.__class__.__name__.lower()}::{ICacheKeyValue(element)}'
 
 
 def get_row_name(table, element, view=None):
@@ -159,7 +159,7 @@ class Table(ObjectDataManagerMixin, BaseTable):
     start_batching_at = 500
 
     css_classes = {
-        'table': 'table table-striped table-hover table-sm datatable w-100'
+        'table': 'table-sm datatable w-100'
     }
 
     object_data = {
@@ -173,11 +173,16 @@ class Table(ObjectDataManagerMixin, BaseTable):
 
         These attributes are to be used with DataTables plug-in, and can be overridden in
         subclasses.
+        
+        Sorting order is set to sort_on+1 in Datatables because first column may be used to handle responsive
+        column in MyAMS.js
         """
         result = {
             'table': {
                 'id': self.id,
-                'data-ams-location': absolute_url(self.context, self.request)
+                'data-ams-location': absolute_url(self.context, self.request),
+                'data-ams-order': f"{self.sort_on + 1},{'asc' if self.sort_order == 'ascending' else 'desc'}"
+                    if self.sort_on is not None else None,
             },
             'tr': {
                 'id': lambda row, col: self.get_row_id(row),
@@ -248,6 +253,7 @@ class Table(ObjectDataManagerMixin, BaseTable):
             .replace('<td', f"<td {get_data_attributes(self, 'td', item, column)}")
 
 
+@implementer(ISortableTable)
 class SortableTable(Table):
     """Sortable table class"""
 
@@ -262,8 +268,21 @@ class SortableTable(Table):
         return attributes
 
 
+def get_order_param(request):
+    """Get order param from request"""
+    order = request.get_param('order')
+    if isinstance(order, str):
+        return order.split(';')
+    return [
+        item.get('name')
+        for item in sorted(order, key=lambda x: x.get('position'))
+    ]
+
+
 class InnerTableMixin:
     """Inner table mixin class"""
+
+    icon_class = None
 
     table_class = Table
     table_label = FieldProperty(ITableAdminView['table_label'])
@@ -432,7 +451,7 @@ class ContentTypeColumn(Column):
         'td': 'sorter text-center'
     }
     sortable = 'false'
-    weight = 9
+    weight = 8
 
     def render_cell(self, item):
         icon = get_object_icon(item, self.request, self.table)
@@ -470,15 +489,6 @@ class IconColumn(Column):
 
     def render_cell(self, item):
         """Column cell renderer based on permission and checker"""
-        if not self.has_permission(item):
-            return ''
-        if self.checker:
-            if callable(self.checker):
-                checked = self.checker(item)  # pylint: disable=not-callable
-            else:
-                checked = self.checker
-            if not checked:
-                return ''
         return self.get_icon(item)
 
     def has_permission(self, item):
@@ -487,11 +497,19 @@ class IconColumn(Column):
             return True
         return self.request.has_permission(self.permission, context=item)
 
-    def get_icon(self, item):
-        """Column icon getter"""
-        hint = self.get_icon_hint(item)
-        return f'''<i class="fa-fw {self.get_icon_class(item)} {'hint' if hint else ''}"''' \
-               f''' data-original-title="{hint}"></i>'''
+    def is_visible(self, item):
+        """Column visibility checker"""
+        if not self.has_permission(item):
+            return False
+        checker = self.checker
+        if checker is not None:
+            if callable(checker):
+                checked = checker(item)  # pylint: disable=not-callable
+            else:
+                checked = checker
+            if not checked:
+                return False
+        return True
 
     def get_icon_class(self, item):  # pylint: disable=unused-argument
         """Column class getter"""
@@ -500,6 +518,14 @@ class IconColumn(Column):
     def get_icon_hint(self, item):  # pylint: disable=unused-argument
         """Column hint getter"""
         return self.request.localizer.translate(self.hint)
+    
+    def get_icon(self, item):
+        """Column icon getter"""
+        if not self.is_visible(item):
+            return ''
+        hint = self.get_icon_hint(item)
+        return f'''<i class="fa-fw {self.get_icon_class(item)} {'hint' if hint else ''}"''' \
+               f''' data-original-title="{hint}"></i>'''
 
 
 class BaseActionColumn(IconColumn):
@@ -516,19 +542,6 @@ class BaseActionColumn(IconColumn):
         'th': 'action no-export',
         'td': 'action'
     }
-
-    def is_visible(self, item):
-        """Action visibility checker"""
-        if not self.has_permission(item):
-            return False
-        if self.checker:
-            if callable(self.checker):
-                checked = self.checker(item)  # pylint: disable=not-callable
-            else:
-                checked = self.checker
-            if not checked:
-                return False
-        return True
 
     def get_url(self, item):
         """Action URL getter"""
@@ -597,6 +610,7 @@ class AttributeSwitcherColumn(ObjectDataManagerMixin, JsActionColumn):
     href = 'MyAMS.container.switchElementAttribute'
     modal_target = False
 
+    container_intf = None
     attribute_name = None
     attribute_switcher = None
 
@@ -653,7 +667,7 @@ class TrashColumn(ObjectDataManagerMixin, JsActionColumn):
         'th': 'action no-export'
     }
     hint = _("Delete element")
-    icon_class = 'fa fa-trash-alt'
+    icon_class = 'fa fa-trash-can'
 
     action_type = 'delete'
 
@@ -676,6 +690,7 @@ class TrashColumn(ObjectDataManagerMixin, JsActionColumn):
         return super().has_permission(item)
 
 
+@implementer(IColumnSortData)
 class DateColumn(GetAttrColumn):
     """Date or datetime column"""
 
@@ -687,6 +702,13 @@ class DateColumn(GetAttrColumn):
         if not value:
             return '--'
         return format_datetime(value, self.formatter, self.request)
+
+    def get_sort_value(self, obj):
+        """Date column sort value getter"""
+        value = super().get_value(obj)
+        if not value:
+            return None
+        return value.isoformat()
 
 
 @implementer(ITableElementEditor)

@@ -148,7 +148,6 @@ class LocalRegistryInfo(AlertMessage):
     """Local registry info"""
 
     status = 'info'
-    css_class = 'mx-2'
     _message = _("""The local registry is used to store 'local' utilities, whose configuration \
 is stored into the ZODB. Some of these utilities have important settings which can define \
 the whole application behaviour.\n
@@ -203,7 +202,6 @@ class GlobalRegistryInfo(AlertMessage):
     """Global registry info"""
 
     status = 'info'
-    css_class = 'mx-2'
     _message = _("""The global registry is used to store utilities which are defined statically \
 in Python code or using ZCML directives.
 """)

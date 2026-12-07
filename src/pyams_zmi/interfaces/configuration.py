@@ -15,17 +15,9 @@
 This module defines interfaces of ZMI configuration.
 """
 
-from collections import OrderedDict
-
 from zope.interface import Attribute, Interface
 from zope.schema import Bool, Choice, List, TextLine
-from zope.schema.vocabulary import SimpleTerm, SimpleVocabulary
 
-from myams_js import darkmode_core_bundle, darkmode_core_svg_bundle, darkmode_full_bundle, \
-    darkmode_mini_bundle, darkmode_mini_svg_bundle, emerald_core_bundle, emerald_core_svg_bundle, emerald_full_bundle, \
-    emerald_mini_bundle, emerald_mini_svg_bundle, lightmode_core_bundle, lightmode_core_svg_bundle, \
-    lightmode_full_bundle, lightmode_mini_bundle, lightmode_mini_svg_bundle, myams_core_bundle, \
-    myams_core_svg_bundle, myams_full_bundle, myams_mini_bundle, myams_mini_svg_bundle
 from pyams_file.schema import FileField, ImageField
 from pyams_i18n.schema import I18nTextLineField
 
@@ -34,35 +26,11 @@ __docformat__ = 'restructuredtext'
 from pyams_zmi import _
 
 
-MYAMS_BUNDLES = OrderedDict((
-    ('full', (myams_full_bundle, _("MyAMS full bundle"))),
-    ('mini', (myams_mini_bundle, _("MyAMS mini bundle (with CSS icons)"))),
-    ('mini-svg', (myams_mini_svg_bundle, _("MyAMS mini bundle (with SVG icons)"))),
-    ('core', (myams_core_bundle, _("MyAMS core bundle (with CSS icons)"))),
-    ('core-svg', (myams_core_svg_bundle, _("MyAMS core bundle (with SVG icons)"))),
-    ('emerald', (emerald_full_bundle, _("Emerald full bundle"))),
-    ('emerald-mini', (emerald_mini_bundle, _("Emerald mini bundle (with CSS icons)"))),
-    ('emerald-mini-svg', (emerald_mini_svg_bundle, _("Emerald mini bundle (with SVG icons)"))),
-    ('emerald-core', (emerald_core_bundle, _("Emerald core bundle (with CSS icons)"))),
-    ('emerald-core-svg', (emerald_core_svg_bundle, _("Emerald core bundle (with SVG icons)"))),
-    ('darkmode', (darkmode_full_bundle, _("Dark mode full bundle"))),
-    ('darkmode-mini', (darkmode_mini_bundle, _("Dark mode mini bundle (with CSS icons)"))),
-    ('darkmode-mini-svg', (darkmode_mini_svg_bundle, _("Dark mode mini bundle (with SVG icons)"))),
-    ('darkmode-core', (darkmode_core_bundle, _("Dark mode core bundle (with CSS icons)"))),
-    ('darkmode-core-svg', (darkmode_core_svg_bundle, _("Dark mode core bundle (with SVG icons)"))),
-    ('lightmode', (lightmode_full_bundle, _("Light mode full bundle"))),
-    ('lightmode-mini', (lightmode_mini_bundle, _("Light mode mini bundle (with CSS icons)"))),
-    ('lightmode-mini-svg', (lightmode_mini_svg_bundle, _("Light mode mini bundle (with SVG icons)"))),
-    ('lightmode-core', (lightmode_core_bundle, _("Light mode core bundle (with CSS icons)"))),
-    ('lightmode-core-svg', (lightmode_core_svg_bundle, _("Light mode core bundle (with SVG icons)")))
-))
+MYAMS_BUNDLES_VOCABULARY = 'pyams_zmi.profile.myams_bundles'
+'''Vocabulary used to select MyAMS themes'''
 
-MYAMS_BUNDLES_VOCABULARY = SimpleVocabulary([
-    SimpleTerm(k, title=v[1])
-    for k, v in MYAMS_BUNDLES.items()
-])
-
-USER_BUNDLES_VOCABULARY = 'pyams_zmi.profile.bundles'
+USER_BUNDLES_VOCABULARY = 'pyams_zmi.profile.user_bundles'
+'''Vocabulary used to select user themes'''
 
 
 class IZMIConfiguration(Interface):
@@ -104,12 +72,12 @@ class IZMIConfiguration(Interface):
     myams_bundle = Choice(title=_("MyAMS bundle"),
                           description=_("MyAMS bundle used by the application"),
                           vocabulary=MYAMS_BUNDLES_VOCABULARY,
-                          default='full')
+                          default='myams.theme-light')
 
     user_bundle_selection = Bool(title=_("Allow bundle selection from user profile"),
                                  description=_("If 'yes', bundle and theme selections "
                                                "will be available from user profile"),
-                                 required=True,
+                                 required=False,
                                  default=False)
 
     user_bundles = List(title=_("User selected bundles"),
@@ -160,13 +128,13 @@ class IZMIConfiguration(Interface):
                                  default=True)
 
     fixed_navigation = Bool(title=_("Fixed menus"),
-                            required=True,
+                            required=False,
                             default=False)
 
     accordion_menus = Bool(title=_("Accordion menus"),
                            description=_("If selected, only one navigation menu can be opened "
                                          "at a given time"),
-                           required=True,
+                           required=False,
                            default=True)
 
     include_ribbon = Bool(title=_("Include ribbon"),
@@ -177,7 +145,7 @@ class IZMIConfiguration(Interface):
     fixed_ribbon = Bool(title=_("Fixed ribon"),
                         description=_("If selected, the ribbon will not scroll but will stay "
                                       "fixed at the top of the page"),
-                        required=True,
+                        required=False,
                         default=True)
 
     base_body_css_class = TextLine(title=_("Base body CSS class"),

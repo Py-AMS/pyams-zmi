@@ -17,17 +17,16 @@ This module defines components which can be used to access Swagger-UI interface.
 
 from zope.interface import implementer
 
+from myams_js.ui import ui_content_config
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_pagelet.pagelet import pagelet_config
 from pyams_security.interfaces.base import VIEW_SYSTEM_PERMISSION
 from pyams_site.interfaces import ISiteRoot
 from pyams_skin.interfaces.view import IInnerPage
-from pyams_template.template import template_config
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.zmi.interfaces import IConfigurationMenu
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
-
 
 __docformat__ = 'restructuredtext'
 
@@ -45,10 +44,12 @@ class SwaggerMenu(NavigationMenuItem):
     href = '#swagger-ui.html'
 
 
+@ui_content_config(component='ui.swagger-ui')
 @pagelet_config(name='swagger-ui.html',
                 context=ISiteRoot, layer=IPyAMSLayer,
                 permission=VIEW_SYSTEM_PERMISSION)
-@template_config(template='templates/swagger.pt', layer=IPyAMSLayer)
 @implementer(IInnerPage)
 class SwaggerView:
     """Swagger view"""
+
+    title = _("Swagger API")

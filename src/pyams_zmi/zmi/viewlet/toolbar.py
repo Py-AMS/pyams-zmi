@@ -69,7 +69,7 @@ class AddingsViewletManager(DropdownMenu):
 
     label = _("Add...")
     status = 'primary'
-    css_class = 'btn-sm'
+    css_class = 'btn-sm border me-2'
     icon_class = 'fas fa-plus'
 
 
@@ -81,7 +81,7 @@ class ContextActionsDropdownMenu(DropdownMenu):
     """Custom context actions menu"""
 
     label = _("Actions")
-    css_class = 'btn-sm'
+    css_class = 'btn-sm border ms-2'
 
 
 @viewletmanager_config(name='pyams.secondary-actions',

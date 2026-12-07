@@ -37,7 +37,7 @@ from pyams_utils.data import ObjectDataManagerMixin
 from pyams_utils.interfaces import MISSING_INFO
 from pyams_utils.interfaces.tales import ITALESExtension
 from pyams_utils.traversing import get_parent
-from pyams_zmi.helper.event import get_json_table_row_add_callback, get_json_table_row_refresh_callback
+from pyams_zmi.helper.event import get_json_table_row_add_event, get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer, TITLE_SPAN_BREAK
 from pyams_zmi.interfaces.form import IAddFormButtons, IDisplayFormButtons, IEditFormButtons, \
     IFormGroupChecker, IFormGroupSwitcher, IFormLegend, IFormTitle, IModalAddFormButtons, \
@@ -61,7 +61,7 @@ class BaseFormMixin:
         if subtitle:
             translate = self.request.localizer.translate
             if '<br />' in title:
-                title += f'<br /><div class="small pt-2">{translate(subtitle)}</div>'
+                title += f'<br /><div class="text-small pt-2">{translate(subtitle)}</div>'
             elif title.startswith('<'):
                 title += f'<br />{translate(subtitle)}'
             else:
@@ -347,9 +347,9 @@ class SimpleAddFormRenderer(ContextRequestViewAdapter):
             return None
         return {
             'status': 'success',
-            'callbacks': [
-                get_json_table_row_add_callback(self.context, self.request,
-                                                self.table_factory, changes)
+            '@myams.events': [
+                get_json_table_row_add_event(self.context, self.request,
+                                             self.table_factory, changes)
             ]
         }
 
@@ -367,8 +367,8 @@ class SimpleEditFormRenderer(ContextRequestViewAdapter):
         target = get_parent(self.context, self.parent_interface)
         return {
             'status': 'success',
-            'callbacks': [
-                get_json_table_row_refresh_callback(target, self.request,
-                                                    self.table_factory, self.context)
+            '@myams.events': [
+                get_json_table_row_refresh_event(target, self.request,
+                                                 self.table_factory, self.context)
             ]
         }

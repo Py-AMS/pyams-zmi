@@ -23,9 +23,8 @@ from pyams_form.interfaces.form import IFormCreatedEvent
 from pyams_layer.skin import apply_skin
 from pyams_pagelet.interfaces import IPageletCreatedEvent
 from pyams_utils.adapter import get_adapter_weight
-from pyams_zmi.interfaces import IAdminView, ICompositeView, IInnerAdminView, \
+from pyams_zmi.interfaces import IAdminView, ICompositeAdminView, ICompositeView, IInnerAdminView, \
     PYAMS_ADMIN_SKIN_NAME
-
 
 __docformat__ = 'restructuredtext'
 
@@ -56,6 +55,7 @@ class InnerAdminView(AdminView):
     title = FieldProperty(IInnerAdminView['title'])
 
 
+@implementer(ICompositeAdminView)
 class CompositeAdminView(InnerAdminView):
     """Composite admin view"""
 

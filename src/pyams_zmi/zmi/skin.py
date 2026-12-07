@@ -25,7 +25,7 @@ from pyams_layer.interfaces import IPyAMSLayer, ISkinnable, IUserSkinnable, MANA
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminEditForm, FormGroupChecker
-from pyams_zmi.helper.event import get_json_widget_refresh_callback
+from pyams_zmi.helper.event import get_json_widget_refresh_event
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.viewlet import IPropertiesMenu
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuDivider, NavigationMenuItem
@@ -116,18 +116,18 @@ class UserSkinPropertiesInnerEditFormRenderer(ContextRequestViewAdapter):
         """AJAX form renderer"""
         if changes is None:
             return None
-        callbacks = []
+        events = []
         if 'custom_stylesheet' in changes.get(ISkinnable, ()):
-            callbacks.append(get_json_widget_refresh_callback(self.view, 'custom_stylesheet'))
+            events.append(get_json_widget_refresh_event(self.view, 'custom_stylesheet'))
         if 'editor_stylesheet' in changes.get(ISkinnable, ()):
-            callbacks.append(get_json_widget_refresh_callback(self.view, 'editor_stylesheet'))
+            events.append(get_json_widget_refresh_event(self.view, 'editor_stylesheet'))
         if 'custom_script' in changes.get(ISkinnable, ()):
-            callbacks.append(get_json_widget_refresh_callback(self.view, 'custom_script'))
+            events.append(get_json_widget_refresh_event(self.view, 'custom_script'))
         form = self.view.parent_form
         while not hasattr(form, 'success_message'):
             form = form.parent_form
         return {
             'status': 'success',
-            'message': self.request.localizer.translate(form.success_message),
-            'callbacks': callbacks
+            '@myams.message': self.request.localizer.translate(form.success_message),
+            '@myams.events': events
         }

@@ -22,7 +22,6 @@ from zope.schema import Choice
 from pyams_file.schema import ThumbnailImageField
 from pyams_zmi.interfaces.configuration import USER_BUNDLES_VOCABULARY
 
-
 __docformat__ = 'restructuredtext'
 
 from pyams_zmi import _
@@ -51,5 +50,5 @@ class IUserProfile(IAttributeAnnotatable):
                            values=(10, 25, 50, 100),
                            default=10)
 
-    def get_avatar(self, selection='square', size='48x48'):
+    def get_avatar(self, selection='square', size='48x48', request=None):
         """Get URL of avatar thumbnail for given selection and size"""

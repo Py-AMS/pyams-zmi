@@ -20,12 +20,23 @@ from zope.interface import Attribute, Interface
 from zope.schema import Bool, Choice, TextLine
 
 from pyams_skin.interfaces.viewlet import IDropdownMenu
+from pyams_table.interfaces import ITable
 from pyams_template.template import template_config
 from pyams_zmi.interfaces import IInnerAdminView
 
 __docformat__ = 'restructuredtext'
 
 from pyams_zmi import _
+
+
+class ISortableTable(ITable):
+    """Sortable table marker interface"""
+    
+    container_class = Attribute("Table container class")
+
+
+class ISelectableRowsTable(ITable):
+    """Marker interface for tables with selectable rows"""
 
 
 @template_config(template='templates/table.pt')
@@ -56,7 +67,10 @@ class ITableAttributes(Interface):
 class IInnerTable(IContentProvider):
     """Inner admin table view interface"""
 
+    icon_class = Attribute("Table icon CSS class (without prefix)")
+
     table_class = Attribute("Inner table class")
+    table = Attribute("Inner table instance")
 
     table_label = TextLine(title="Inner table label")
 
@@ -103,7 +117,7 @@ class ITableElementEditor(Interface):
     href = TextLine(title="Editor URL")
 
     modal_target = Bool(title="Modal target?",
-                        required=True,
+                        required=False,
                         default=True)
 
 

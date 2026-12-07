@@ -20,6 +20,7 @@ from zope.schema import Choice, TextLine
 
 from pyams_form.interfaces import INPUT_MODE
 from pyams_form.interfaces.form import IDisplayForm, IForm, IGroup, IInnerSubForm, IInnerTabForm
+from pyams_skin.interfaces.view import IInnerPage
 from pyams_skin.schema.button import CloseButton, ResetButton, SubmitButton
 from pyams_template.template import override_template, template_config
 from pyams_zmi.interfaces import IAdminLayer
@@ -162,6 +163,10 @@ class ISearchView(Interface):
     search_factory = Attribute("Search form interface")
 
     search_form = Attribute("Search form view")
+
+
+class IViewletSearchView(ISearchView, IInnerPage):
+    """Inner viewlet search view interface"""
 
 
 class ISearchInfo(Interface):

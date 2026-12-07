@@ -20,11 +20,31 @@ __docformat__ = 'restructuredtext'
 
 from pyams_template.template import template_config
 from pyams_viewlet.viewlet import Viewlet, viewlet_config
+
+from myams_js.ui import FieldMapping, ui_config
+from pyams_utils.list import is_not_none
+from pyams_utils.url import absolute_url
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.configuration import IZMIConfiguration
 from pyams_zmi.interfaces.viewlet import IPageHeaderViewletManager
 
 
+def get_image_url(value, context, request):
+    if not value:
+        return None
+    return absolute_url(value, request=request)
+
+    
+@ui_config(component='header.logo',
+           mappings={
+               'logo': FieldMapping({
+                   'src': get_image_url,
+                   'alt': 'Logo',
+                   'href': '/',
+                   'height': '100%'
+                }, prefix='props.config')
+           },
+           condition=lambda _, x: x.logo is not None)
 @viewlet_config(name='pyams.logo', layer=IAdminLayer,
                 manager=IPageHeaderViewletManager, weight=0)
 @template_config(template='templates/logo.pt')

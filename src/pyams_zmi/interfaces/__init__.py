@@ -15,7 +15,7 @@
 Public interfaces module.
 """
 
-from zope.interface import Interface
+from zope.interface import Attribute, Interface
 from zope.schema import TextLine
 
 from pyams_layer.interfaces import IPyAMSLayer
@@ -30,11 +30,11 @@ class IAdminLayer(IPyAMSLayer):
 
 PYAMS_ADMIN_SKIN_NAME = 'PyAMS admin skin'
 
-TITLE_SPAN = '<span class="tiny">{}</span>'
-TITLE_SPAN_BREAK = '<span class="tiny">{}</span><br />{}'
+TITLE_SPAN = '<span class="text-tiny">{}</span>'
+TITLE_SPAN_BREAK = '<span class="text-tiny">{}</span><br />{}'
 
-SMALL_TITLE_SPAN = '<span class="small">{}</span>'
-SMALL_TITLE_SPAN_BREAK = '<span class="small">{}</span><br />{}'
+SMALL_TITLE_SPAN = '<span class="text-small">{}</span>'
+SMALL_TITLE_SPAN_BREAK = '<span class="text-small">{}</span><br />{}'
 
 
 @layout_config(template='templates/admin-layout.pt')
@@ -48,6 +48,12 @@ class IInnerAdminView(IInnerPage, IAdminView):
     """Inner management view marker interface"""
 
     title = TextLine(title="View title")
+
+
+class ICompositeAdminView(IInnerAdminView):
+    """Composite management view marker interface"""
+    
+    views = Attribute("List of inner views")
 
 
 class ICompositeView(IViewletManager):
