@@ -1,6 +1,14 @@
 Changelog
 =========
 
+3.0.2
+-----
+ - removed comments from admin layout
+
+3.0.1
+-----
+ - merge with remote branch
+
 3.0.0
 -----
  - updated Python support for version 3.9 to 3.15
