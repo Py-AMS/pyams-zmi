@@ -94,9 +94,7 @@ def get_admin_view_title(context, request, view, label=None):
         label = getattr(view, 'header_label', None)
     if not label:
         return object_label
-    return f'{object_label} <small><small>' \
-           f' <i class="px-2 fas fa-chevron-right"></i> ' \
-           f'{translate(label)}</small></small>'
+    return f'{object_label} <small><small>» {translate(label)}</small></small>'
 
 
 @adapter_config(required=(Interface, IAdminLayer, Interface),
