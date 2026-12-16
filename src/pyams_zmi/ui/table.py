@@ -9,12 +9,11 @@
 #
 
 from pyramid.interfaces import IRequest
+from pyramid.settings import asbool
 
 from myams_js.interfaces import IContentUIConfiguration, ITableColumnUIConfiguration
 from myams_js.ui import UIComponentConfigurator, get_content_provider_ui_configuration, get_icon_name
 from pyams_security.interfaces import ISecurityManager
-from pyramid.settings import asbool
-
 from pyams_security.permission import get_edit_permission
 from pyams_skin.interfaces.viewlet import IMenuDivider
 from pyams_table.column import CheckBoxColumn
@@ -27,8 +26,7 @@ from pyams_utils.url import absolute_url
 from pyams_viewlet.interfaces import IViewletManager
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.profile import IUserProfile
-from pyams_zmi.interfaces.table import IColumnSortData, IInnerTable, ISelectableRowsTable, ISortableTable, \
-    ITableAdminView
+from pyams_zmi.interfaces.table import IColumnSortData, IInnerTable, ISelectableRowsTable, ISortableTable
 from pyams_zmi.table import ActionColumn, AttributeSwitcherColumn, ContentTypeColumn, IconColumn, ReorderColumn, \
     TableActionsColumn, TrashColumn, VisibilityColumn, get_row_editor, get_row_id
 from pyams_zmi.utils import get_object_hint, get_object_icon, get_object_name
@@ -66,7 +64,8 @@ def get_row_data(table, row):
             result.update({
                 '__rowAction': {
                     'type': 'modal' if editor.modal_target else 'redirect',
-                    'target': editor.href
+                    'target': editor.href,
+                    'open_in_new_tab': editor.open_in_new_tab
                 },
             })
     return result

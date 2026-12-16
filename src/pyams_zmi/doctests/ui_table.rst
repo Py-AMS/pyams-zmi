@@ -176,7 +176,7 @@ A row action is added if a table element editor is available:
     >>> config.registry.registerAdapter(TableElementEditor, (Item, IAdminLayer, TestTable),
     ...                                 ITableElementEditor)
     >>> get_row_data(table, row)['__rowAction']
-    {'type': 'modal', 'target': 'http://example.com/first/properties.html'}
+    {'type': 'modal', 'target': 'http://example.com/first/properties.html', 'open_in_new_tab': False}
 
     >>> class RedirectEditor(TableElementEditor):
     ...     view_name = 'edit.html'
@@ -184,7 +184,7 @@ A row action is added if a table element editor is available:
     >>> config.registry.registerAdapter(RedirectEditor, (Item, IAdminLayer, TestTable),
     ...                                 ITableElementEditor)
     >>> get_row_data(table, row)['__rowAction']
-    {'type': 'redirect', 'target': 'http://example.com/first/edit.html'}
+    {'type': 'redirect', 'target': 'http://example.com/first/edit.html', 'open_in_new_tab': False}
 
     >>> config.registry.unregisterAdapter(RedirectEditor, (Item, IAdminLayer, TestTable),
     ...                                   ITableElementEditor)

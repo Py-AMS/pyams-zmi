@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.3
+-----
+ - allow a table row "redirect" action to be opened in a new tab
+
 3.0.2
 -----
  - removed comments from admin layout

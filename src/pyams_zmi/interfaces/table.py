@@ -120,6 +120,10 @@ class ITableElementEditor(Interface):
                         required=False,
                         default=True)
 
+    open_in_new_tab = Bool(title="Open editor in a new browser tab?",
+                           required=False,
+                           default=False)
+
 
 class IReorderColumn(Interface):
     """Reorder column marker interface"""

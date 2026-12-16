@@ -717,6 +717,7 @@ class TableElementEditor(ContextRequestViewAdapter):
 
     view_name = FieldProperty(ITableElementEditor['view_name'])
     modal_target = FieldProperty(ITableElementEditor['modal_target'])
+    open_in_new_tab = FieldProperty(ITableElementEditor['open_in_new_tab'])
 
     @property
     def href(self):
