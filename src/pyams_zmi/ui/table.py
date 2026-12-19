@@ -461,9 +461,12 @@ class ReorderColumnUIConfiguration(ColumnContentUIConfiguration):
     
     def get_cell_content(self, item, colspan):
         """Cell content getter"""
+        keys = item.__parent__.keys()
+        if not hasattr(keys, 'index'):
+            keys = list(keys)
         return {
             'name': item.__name__,
-            '__rowOrder': item.__parent__.keys().index(item.__name__),
+            '__rowOrder': keys.index(item.__name__),
             f'__iconName::{self.context.id}': 'fa6/FaGripVertical',
             f'__iconHint::{self.context.id}': self.request.localizer.translate(_("Drag to reorder rows"))
         }

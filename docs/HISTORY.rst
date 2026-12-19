@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.5
+-----
+ - added check in reorder column UI configuration
+
 3.0.4
 -----
  - updated translation
