@@ -377,8 +377,7 @@ msgstr "Thème graphique"
 #: src/pyams_zmi/interfaces/configuration.py:105
 msgid "MyAMS bundle used by the application"
 msgstr ""
-"Thème graphique et mode de packaging par défaut du framework MyAMS utilisé "
-"par l'application"
+"Thème graphique par défaut utilisé par l'application en back-office"
 
 #: src/pyams_zmi/interfaces/configuration.py:110
 msgid "Allow bundle selection from user profile"
